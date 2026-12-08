@@ -33,16 +33,13 @@ public static class RetryPolicies
             : HttpPolicyExtensions
                 .HandleTransientHttpError()
                 .OrResult(static r => r.StatusCode == HttpStatusCode.TooManyRequests)
-                .WaitAndRetryAsync(
-                    retryCount: retryCount,
-                    sleepDurationProvider: static attempt =>
-                    {
-                        // Exponential back-off: 2s, 4s, 8s … plus 0–300 ms of jitter.
-                        int jitter = RandomNumberGenerator.GetInt32(0, 300);
-                        return TimeSpan.FromSeconds(Math.Pow(2, attempt))
-                            + TimeSpan.FromMilliseconds(jitter);
-                    }
-                );
+                .WaitAndRetryAsync(retryCount: retryCount, sleepDurationProvider: static attempt =>
+                {
+                    // Exponential back-off: 2s, 4s, 8s … plus 0–300 ms of jitter.
+                    int jitter = RandomNumberGenerator.GetInt32(0, 300);
+                    return TimeSpan.FromSeconds(Math.Pow(2, attempt))
+                        + TimeSpan.FromMilliseconds(jitter);
+                });
     }
 
     /// <summary>

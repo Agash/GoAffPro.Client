@@ -91,8 +91,8 @@ public sealed class GoAffProClientIntegrationTests
         }
 
         string? email = Environment.GetEnvironmentVariable("GOAFFPRO_TEST_EMAIL") ?? settings.Email;
-        string? password =
-            Environment.GetEnvironmentVariable("GOAFFPRO_TEST_PASSWORD") ?? settings.Password;
+        string? password = Environment.GetEnvironmentVariable("GOAFFPRO_TEST_PASSWORD")
+            ?? settings.Password;
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
         {
             return null;

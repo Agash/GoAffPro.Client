@@ -3,7 +3,6 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup Label="Core dependencies">
-    <PackageVersion Include="System.Text.Json" Version="$(DotNetPackageVersion)" />
     <PackageVersion Include="Microsoft.Extensions.Http.Polly" Version="$(DotNetPackageVersion)" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="$(DotNetPackageVersion)" />
     <PackageVersion

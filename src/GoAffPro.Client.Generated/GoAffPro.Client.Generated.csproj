@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net9.0;net10.0;net11.0</TargetFrameworks>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <IsAotCompatible>true</IsAotCompatible>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -33,7 +33,7 @@
 
   <Target Name="GenerateKiotaClient"
           BeforeTargets="BeforeBuild"
-          Condition="'$(RunKiotaOnBuild)' == 'true' and '$(DesignTimeBuild)' != 'true' and '$(TargetFramework)' == 'net9.0'"
+          Condition="'$(RunKiotaOnBuild)' == 'true' and '$(DesignTimeBuild)' != 'true' and '$(TargetFramework)' == 'net10.0'"
           Inputs="$(GoAffProOpenApiSpecPath);$(GoAffProRepoRoot)dotnet-tools.json"
           Outputs="$(GeneratedOutputDir)\GoAffProApiClient.cs">
     <Exec Command="dotnet tool restore"

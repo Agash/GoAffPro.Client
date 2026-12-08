@@ -21,8 +21,8 @@ internal sealed class StrictUtcDateQueryRequestAdapter(IRequestAdapter inner)
         "start_time",
     ];
 
-    private readonly IRequestAdapter _inner =
-        inner ?? throw new ArgumentNullException(nameof(inner));
+    private readonly IRequestAdapter _inner = inner
+        ?? throw new ArgumentNullException(nameof(inner));
 
     public string? BaseUrl
     {

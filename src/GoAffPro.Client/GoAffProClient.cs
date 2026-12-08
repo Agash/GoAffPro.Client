@@ -137,8 +137,7 @@ public sealed partial class GoAffProClient : IGoAffProClient
         _httpClient.BaseAddress = BuildBaseUri(options.BaseUrl);
         _httpClient.Timeout = options.Timeout;
 
-        string baseUrl =
-            _httpClient.BaseAddress?.ToString()
+        string baseUrl = _httpClient.BaseAddress?.ToString()
             ?? throw new InvalidOperationException("HttpClient.BaseAddress was not initialized.");
 
         IAuthenticationProvider authProvider = new AnonymousAuthenticationProvider();

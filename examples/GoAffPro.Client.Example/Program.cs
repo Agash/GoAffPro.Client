@@ -697,184 +697,147 @@ internal static class ApiSweepRunner
         DateTimeOffset endTime = DateTimeOffset.UtcNow;
         var results = new List<ApiEndpointResult>();
 
-        await RunEndpointAsync(
-                results,
-                "GET /user",
-                () => client.Api.User.GetAsync(cancellationToken: cancellationToken)
+        await RunEndpointAsync(results, "GET /user", () =>
+                client.Api.User.GetAsync(cancellationToken: cancellationToken)
             )
             .ConfigureAwait(false);
-        await RunEndpointAsync(
-                results,
-                "POST /user",
-                () => client.Api.User.PostAsync(cancellationToken: cancellationToken)
+        await RunEndpointAsync(results, "POST /user", () =>
+                client.Api.User.PostAsync(cancellationToken: cancellationToken)
             )
             .ConfigureAwait(false);
-        await RunEndpointAsync(
-                results,
-                "GET /user/sites",
-                () =>
-                    client.Api.User.Sites.GetAsync(
-                        config =>
-                        {
-                            config.QueryParameters.Limit = 1;
-                            config.QueryParameters.Offset = 0;
-                            config.QueryParameters.StatusAsGetStatusQueryParameterType =
-                                SiteStatus.Approved;
-                            config.QueryParameters.FieldsAsGetFieldsQueryParameterType =
-                            [
-                                SiteField.Id,
-                                SiteField.Name,
-                                SiteField.Logo,
-                            ];
-                        },
-                        cancellationToken
-                    )
+        await RunEndpointAsync(results, "GET /user/sites", () =>
+                client.Api.User.Sites.GetAsync(
+                    config =>
+                    {
+                        config.QueryParameters.Limit = 1;
+                        config.QueryParameters.Offset = 0;
+                        config.QueryParameters.StatusAsGetStatusQueryParameterType =
+                            SiteStatus.Approved;
+                        config.QueryParameters.FieldsAsGetFieldsQueryParameterType =
+                        [
+                            SiteField.Id,
+                            SiteField.Name,
+                            SiteField.Logo,
+                        ];
+                    },
+                    cancellationToken
+                )
             )
             .ConfigureAwait(false);
-        await RunEndpointAsync(
-                results,
-                "GET /user/stats/aggregate",
-                () =>
-                    client.Api.User.Stats.Aggregate.GetAsync(
-                        config =>
-                        {
-                            config.QueryParameters.StartTime = startTime;
-                            config.QueryParameters.EndTime = endTime;
-                            config.QueryParameters.FieldsAsGetFieldsQueryParameterType =
-                            [
-                                AggregateField.Total_sales,
-                                AggregateField.Other_commission_earned,
-                                AggregateField.Revenue_generated,
-                                AggregateField.Sale_commission_earned,
-                                AggregateField.Commission_paid,
-                            ];
-                        },
-                        cancellationToken
-                    )
+        await RunEndpointAsync(results, "GET /user/stats/aggregate", () =>
+                client.Api.User.Stats.Aggregate.GetAsync(
+                    config =>
+                    {
+                        config.QueryParameters.StartTime = startTime;
+                        config.QueryParameters.EndTime = endTime;
+                        config.QueryParameters.FieldsAsGetFieldsQueryParameterType =
+                        [
+                            AggregateField.Total_sales,
+                            AggregateField.Other_commission_earned,
+                            AggregateField.Revenue_generated,
+                            AggregateField.Sale_commission_earned,
+                            AggregateField.Commission_paid,
+                        ];
+                    },
+                    cancellationToken
+                )
             )
             .ConfigureAwait(false);
-        await RunEndpointAsync(
-                results,
-                "GET /user/feed/orders",
-                () =>
-                    client.Api.User.Feed.Orders.GetAsync(
-                        config =>
-                        {
-                            config.QueryParameters.Limit = 1;
-                            config.QueryParameters.Offset = 0;
-                            config.QueryParameters.CreatedAtMin = startTime;
-                            config.QueryParameters.CreatedAtMax = endTime;
-                        },
-                        cancellationToken
-                    )
+        await RunEndpointAsync(results, "GET /user/feed/orders", () =>
+                client.Api.User.Feed.Orders.GetAsync(
+                    config =>
+                    {
+                        config.QueryParameters.Limit = 1;
+                        config.QueryParameters.Offset = 0;
+                        config.QueryParameters.CreatedAtMin = startTime;
+                        config.QueryParameters.CreatedAtMax = endTime;
+                    },
+                    cancellationToken
+                )
             )
             .ConfigureAwait(false);
-        await RunEndpointAsync(
-                results,
-                "GET /user/feed/traffic",
-                () =>
-                    client.Api.User.Feed.Traffic.GetAsync(
-                        config =>
-                        {
-                            config.QueryParameters.Limit = 1;
-                            config.QueryParameters.Offset = 0;
-                            config.QueryParameters.StartTime = startTime;
-                            config.QueryParameters.EndTime = endTime;
-                        },
-                        cancellationToken
-                    )
+        await RunEndpointAsync(results, "GET /user/feed/traffic", () =>
+                client.Api.User.Feed.Traffic.GetAsync(
+                    config =>
+                    {
+                        config.QueryParameters.Limit = 1;
+                        config.QueryParameters.Offset = 0;
+                        config.QueryParameters.StartTime = startTime;
+                        config.QueryParameters.EndTime = endTime;
+                    },
+                    cancellationToken
+                )
             )
             .ConfigureAwait(false);
-        await RunEndpointAsync(
-                results,
-                "GET /user/feed/payouts",
-                () =>
-                    client.Api.User.Feed.Payouts.GetAsync(
-                        config =>
-                        {
-                            config.QueryParameters.Limit = 1;
-                            config.QueryParameters.Offset = 0;
-                            config.QueryParameters.StartTime = startTime;
-                            config.QueryParameters.EndTime = endTime;
-                        },
-                        cancellationToken
-                    )
+        await RunEndpointAsync(results, "GET /user/feed/payouts", () =>
+                client.Api.User.Feed.Payouts.GetAsync(
+                    config =>
+                    {
+                        config.QueryParameters.Limit = 1;
+                        config.QueryParameters.Offset = 0;
+                        config.QueryParameters.StartTime = startTime;
+                        config.QueryParameters.EndTime = endTime;
+                    },
+                    cancellationToken
+                )
             )
             .ConfigureAwait(false);
-        await RunEndpointAsync(
-                results,
-                "GET /user/feed/products",
-                () => ExecuteProductsCallAsync(client, settings, productTimeout, cancellationToken)
+        await RunEndpointAsync(results, "GET /user/feed/products", () =>
+                ExecuteProductsCallAsync(client, settings, productTimeout, cancellationToken)
             )
             .ConfigureAwait(false);
-        await RunEndpointAsync(
-                results,
-                "GET /user/feed/rewards",
-                () =>
-                    client.Api.User.Feed.Rewards.GetAsync(
-                        config =>
-                        {
-                            config.QueryParameters.Limit = 1;
-                            config.QueryParameters.Offset = 0;
-                            config.QueryParameters.StartTime = startTime;
-                            config.QueryParameters.EndTime = endTime;
-                        },
-                        cancellationToken
-                    )
+        await RunEndpointAsync(results, "GET /user/feed/rewards", () =>
+                client.Api.User.Feed.Rewards.GetAsync(
+                    config =>
+                    {
+                        config.QueryParameters.Limit = 1;
+                        config.QueryParameters.Offset = 0;
+                        config.QueryParameters.StartTime = startTime;
+                        config.QueryParameters.EndTime = endTime;
+                    },
+                    cancellationToken
+                )
             )
             .ConfigureAwait(false);
-        await RunEndpointAsync(
-                results,
-                "GET /user/feed/transactions",
-                () =>
-                    client.Api.User.Feed.Transactions.GetAsync(
-                        config =>
-                        {
-                            config.QueryParameters.Limit = 1;
-                            config.QueryParameters.Offset = 0;
-                        },
-                        cancellationToken
-                    )
+        await RunEndpointAsync(results, "GET /user/feed/transactions", () =>
+                client.Api.User.Feed.Transactions.GetAsync(
+                    config =>
+                    {
+                        config.QueryParameters.Limit = 1;
+                        config.QueryParameters.Offset = 0;
+                    },
+                    cancellationToken
+                )
             )
             .ConfigureAwait(false);
-        await RunEndpointAsync(
-                results,
-                "GET /user/commissions",
-                () => client.Api.User.Commissions.GetAsync(cancellationToken: cancellationToken)
+        await RunEndpointAsync(results, "GET /user/commissions", () =>
+                client.Api.User.Commissions.GetAsync(cancellationToken: cancellationToken)
             )
             .ConfigureAwait(false);
-        await RunEndpointAsync(
-                results,
-                "GET /user/payouts/pending",
-                () => client.Api.User.Payouts.Pending.GetAsync(cancellationToken: cancellationToken)
+        await RunEndpointAsync(results, "GET /user/payouts/pending", () =>
+                client.Api.User.Payouts.Pending.GetAsync(cancellationToken: cancellationToken)
             )
             .ConfigureAwait(false);
-        await RunEndpointAsync(
-                results,
-                "GET /public/sites",
-                () =>
-                    client.Api.Public.Sites.GetAsync(
-                        config =>
-                        {
-                            config.QueryParameters.Limit = 1;
-                            config.QueryParameters.Offset = 0;
-                        },
-                        cancellationToken
-                    )
+        await RunEndpointAsync(results, "GET /public/sites", () =>
+                client.Api.Public.Sites.GetAsync(
+                    config =>
+                    {
+                        config.QueryParameters.Limit = 1;
+                        config.QueryParameters.Offset = 0;
+                    },
+                    cancellationToken
+                )
             )
             .ConfigureAwait(false);
-        await RunEndpointAsync(
-                results,
-                "GET /public/products",
-                () =>
-                    client.Api.Public.Products.GetAsync(
-                        config =>
-                        {
-                            config.QueryParameters.Limit = 1;
-                            config.QueryParameters.Offset = 0;
-                        },
-                        cancellationToken
-                    )
+        await RunEndpointAsync(results, "GET /public/products", () =>
+                client.Api.Public.Products.GetAsync(
+                    config =>
+                    {
+                        config.QueryParameters.Limit = 1;
+                        config.QueryParameters.Offset = 0;
+                    },
+                    cancellationToken
+                )
             )
             .ConfigureAwait(false);
 

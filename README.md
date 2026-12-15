@@ -4,8 +4,8 @@ Async-first .NET client for GoAffPro using Kiota-generated models plus a thin wr
 
 ## Targets
 
-- `net10.0`
 - `net11.0`
+- `net10.0`
 
 ## Install
 

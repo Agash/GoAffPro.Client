@@ -31,10 +31,12 @@
       <PackageReference Include="MinVer" PrivateAssets="all" />
   </ItemGroup>
 
+  <!-- Generated once, before the per-framework builds start (or before the one build of a single-framework run);
+       the inputs and outputs make every later call a no-op, so parallel framework builds never regenerate. -->
   <Target Name="GenerateKiotaClient"
-          BeforeTargets="BeforeBuild"
-          Condition="'$(RunKiotaOnBuild)' == 'true' and '$(DesignTimeBuild)' != 'true' and '$(TargetFramework)' == 'net10.0'"
-          Inputs="$(GoAffProOpenApiSpecPath);$(GoAffProRepoRoot)dotnet-tools.json"
+          BeforeTargets="DispatchToInnerBuilds;BeforeBuild"
+          Condition="'$(RunKiotaOnBuild)' == 'true' and '$(DesignTimeBuild)' != 'true'"
+          Inputs="$(GoAffProOpenApiSpecPath);$(GoAffProRepoRoot).config/dotnet-tools.json"
           Outputs="$(GeneratedOutputDir)\GoAffProApiClient.cs">
     <Exec Command="dotnet tool restore"
           WorkingDirectory="$(GoAffProRepoRoot)"

@@ -22,7 +22,7 @@ namespace GoAffPro.Client.Generated.User.Feed.Orders
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public OrdersRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/user/feed/orders?fields={fields}&limit={limit}&offset={offset}{&created_at_max*,created_at_min*,max_id*,since_id*,site_ids*}", pathParameters)
+        public OrdersRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/user/feed/orders?fields={fields}&limit={limit}&offset={offset}&site_ids={site_ids}{&created_at_max*,created_at_min*,max_id*,since_id*}", pathParameters)
         {
         }
         /// <summary>
@@ -30,11 +30,11 @@ namespace GoAffPro.Client.Generated.User.Feed.Orders
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public OrdersRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/user/feed/orders?fields={fields}&limit={limit}&offset={offset}{&created_at_max*,created_at_min*,max_id*,since_id*,site_ids*}", rawUrl)
+        public OrdersRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/user/feed/orders?fields={fields}&limit={limit}&offset={offset}&site_ids={site_ids}{&created_at_max*,created_at_min*,max_id*,since_id*}", rawUrl)
         {
         }
         /// <summary>
-        /// Returns orders attributed to the authenticated affiliate across enrolled stores.**IMPORTANT:** `limit` and `offset` must be provided or the endpoint returns an empty result set (confirmed empirically on 2026-02).Date range filtering uses `created_at_min` / `created_at_max`, both accepting ISO-8601 UTC timestamps (e.g. `2026-02-24T00:00:00.000Z`). Preferred wire form is `yyyy-MM-ddTHH:mm:ss.000Z`.The `fields` parameter is required.**Note:** `website` and `store_name` appear in order objects regardless of the `fields` selection; they may always be returned.
+        /// Returns orders attributed to the authenticated affiliate across enrolled stores.**IMPORTANT:** `limit` and `offset` must be provided or the endpoint returns an empty result set (confirmed empirically on 2026-02).Date range filtering uses `created_at_min` / `created_at_max`, both accepting ISO-8601 UTC timestamps (e.g. `2026-02-24T00:00:00.000Z`). Preferred wire form is `yyyy-MM-ddTHH:mm:ss.000Z`.The `fields` parameter is required.**IMPORTANT:** `site_ids` is required since 2026-12: without it the endpoint answers 403 &quot;This request must name a store the affiliate is approved in. Pass site_id / site_ids.&quot; Pass the approved stores from `/user/sites?status=approved`.**Note:** `website` and `store_name` appear in order objects regardless of the `fields` selection; they may always be returned.
         /// </summary>
         /// <returns>A <see cref="global::GoAffPro.Client.Generated.Models.UserOrderFeedResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -61,7 +61,7 @@ namespace GoAffPro.Client.Generated.User.Feed.Orders
             return await RequestAdapter.SendAsync<global::GoAffPro.Client.Generated.Models.UserOrderFeedResponse>(requestInfo, global::GoAffPro.Client.Generated.Models.UserOrderFeedResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Returns orders attributed to the authenticated affiliate across enrolled stores.**IMPORTANT:** `limit` and `offset` must be provided or the endpoint returns an empty result set (confirmed empirically on 2026-02).Date range filtering uses `created_at_min` / `created_at_max`, both accepting ISO-8601 UTC timestamps (e.g. `2026-02-24T00:00:00.000Z`). Preferred wire form is `yyyy-MM-ddTHH:mm:ss.000Z`.The `fields` parameter is required.**Note:** `website` and `store_name` appear in order objects regardless of the `fields` selection; they may always be returned.
+        /// Returns orders attributed to the authenticated affiliate across enrolled stores.**IMPORTANT:** `limit` and `offset` must be provided or the endpoint returns an empty result set (confirmed empirically on 2026-02).Date range filtering uses `created_at_min` / `created_at_max`, both accepting ISO-8601 UTC timestamps (e.g. `2026-02-24T00:00:00.000Z`). Preferred wire form is `yyyy-MM-ddTHH:mm:ss.000Z`.The `fields` parameter is required.**IMPORTANT:** `site_ids` is required since 2026-12: without it the endpoint answers 403 &quot;This request must name a store the affiliate is approved in. Pass site_id / site_ids.&quot; Pass the approved stores from `/user/sites?status=approved`.**Note:** `website` and `store_name` appear in order objects regardless of the `fields` selection; they may always be returned.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -89,7 +89,7 @@ namespace GoAffPro.Client.Generated.User.Feed.Orders
             return new global::GoAffPro.Client.Generated.User.Feed.Orders.OrdersRequestBuilder(rawUrl, RequestAdapter);
         }
         /// <summary>
-        /// Returns orders attributed to the authenticated affiliate across enrolled stores.**IMPORTANT:** `limit` and `offset` must be provided or the endpoint returns an empty result set (confirmed empirically on 2026-02).Date range filtering uses `created_at_min` / `created_at_max`, both accepting ISO-8601 UTC timestamps (e.g. `2026-02-24T00:00:00.000Z`). Preferred wire form is `yyyy-MM-ddTHH:mm:ss.000Z`.The `fields` parameter is required.**Note:** `website` and `store_name` appear in order objects regardless of the `fields` selection; they may always be returned.
+        /// Returns orders attributed to the authenticated affiliate across enrolled stores.**IMPORTANT:** `limit` and `offset` must be provided or the endpoint returns an empty result set (confirmed empirically on 2026-02).Date range filtering uses `created_at_min` / `created_at_max`, both accepting ISO-8601 UTC timestamps (e.g. `2026-02-24T00:00:00.000Z`). Preferred wire form is `yyyy-MM-ddTHH:mm:ss.000Z`.The `fields` parameter is required.**IMPORTANT:** `site_ids` is required since 2026-12: without it the endpoint answers 403 &quot;This request must name a store the affiliate is approved in. Pass site_id / site_ids.&quot; Pass the approved stores from `/user/sites?status=approved`.**Note:** `website` and `store_name` appear in order objects regardless of the `fields` selection; they may always be returned.
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class OrdersRequestBuilderGetQueryParameters 
@@ -147,7 +147,7 @@ namespace GoAffPro.Client.Generated.User.Feed.Orders
             [QueryParameter("since_id")]
             public string SinceId { get; set; }
 #endif
-            /// <summary>Comma-separated list of site IDs to filter results to specific enrolled stores. When omitted, results span all enrolled stores.</summary>
+            /// <summary>Comma-separated list of site IDs to filter results to specific enrolled stores. **Required**: without it the endpoint returns an empty result set or answers 403.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
             [QueryParameter("site_ids")]

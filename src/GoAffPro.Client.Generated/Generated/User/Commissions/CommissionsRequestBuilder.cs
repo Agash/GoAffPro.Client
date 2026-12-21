@@ -94,7 +94,7 @@ namespace GoAffPro.Client.Generated.User.Commissions
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
         public partial class CommissionsRequestBuilderGetQueryParameters 
         {
-            /// <summary>Comma-separated list of site IDs to filter results to specific enrolled stores. **Required** — omitting this parameter causes the endpoint to return an empty result set or fail with a silent success.</summary>
+            /// <summary>Comma-separated list of site IDs to filter results to specific enrolled stores. **Required**: without it the endpoint returns an empty result set or answers 403.</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
             [QueryParameter("site_ids")]

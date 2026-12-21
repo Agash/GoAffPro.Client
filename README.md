@@ -58,6 +58,11 @@ await foreach (var order in client.NewOrdersAsync(
 }
 ```
 
+`NewOrdersAsync` and the event observer read orders from every store the affiliate is approved in. GoAffPro requires
+the orders feed to name its stores, so the client looks up the approved stores (`/user/sites?status=approved`) and
+refreshes the list every `SiteRefreshInterval` (10 minutes by default). Set `GoAffProClientOptions.SiteIds` to poll
+only some stores.
+
 Event-based:
 
 ```csharp

@@ -1,6 +1,8 @@
 using System.Text.Json;
+using GoAffPro.Client.Generated.Models;
 using GoAffPro.Client.Generated.User.Sites;
 using AggregateField = GoAffPro.Client.Generated.User.Stats.Aggregate.GetFieldsQueryParameterType;
+using OrderField = GoAffPro.Client.Generated.User.Feed.Orders.GetFieldsQueryParameterType;
 
 namespace GoAffPro.Client.IntegrationTests;
 
@@ -50,14 +52,25 @@ public sealed class GoAffProClientIntegrationTests
             },
             CancellationToken.None
         );
-        _ = await client.Api.User.Feed.Orders.GetAsync(
-            config =>
-            {
-                config.QueryParameters.Limit = 1;
-                config.QueryParameters.Offset = 0;
-            },
-            CancellationToken.None
+        IReadOnlyList<UserSite> approved = await client.GetSitesAsync(
+            cancellationToken: CancellationToken.None
         );
+        if (approved.Count > 0)
+        {
+            _ = await client.Api.User.Feed.Orders.GetAsync(
+                config =>
+                {
+                    config.QueryParameters.Limit = 1;
+                    config.QueryParameters.Offset = 0;
+                    config.QueryParameters.SiteIds = string.Join(
+                        ",",
+                        approved.Select(site => site.Id)
+                    );
+                    config.QueryParameters.FieldsAsGetFieldsQueryParameterType = [OrderField.Id];
+                },
+                CancellationToken.None
+            );
+        }
         _ = await client.Api.User.Feed.Traffic.GetAsync(
             config =>
             {

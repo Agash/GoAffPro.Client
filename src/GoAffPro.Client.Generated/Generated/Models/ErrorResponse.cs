@@ -33,7 +33,7 @@ namespace GoAffPro.Client.Generated.Models
         public string Error { get; set; }
 #endif
         /// <summary>The primary error message.</summary>
-        public override string Message { get => base.Message; }
+        public override string Message { get => Error ?? string.Empty; }
         /// <summary>
         /// Instantiates a new <see cref="global::GoAffPro.Client.Generated.Models.ErrorResponse"/> and sets the default values.
         /// </summary>

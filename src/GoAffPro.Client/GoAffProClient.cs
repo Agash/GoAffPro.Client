@@ -85,6 +85,9 @@ public sealed partial class GoAffProClient : IGoAffProClient
     private readonly IRequestAdapter _requestAdapter;
     private readonly GoAffProClientOptions _options;
     private readonly TimeProvider _time;
+    private readonly SemaphoreSlim _siteLookup = new(1, 1);
+    private string? _approvedSiteIds;
+    private DateTimeOffset _approvedSiteIdsReadAt;
 
     /// <summary>
     /// Initializes a new client instance with an internally managed
@@ -387,6 +390,7 @@ public sealed partial class GoAffProClient : IGoAffProClient
     /// <summary>Disposes resources owned by this client.</summary>
     public void Dispose()
     {
+        _siteLookup.Dispose();
         if (!_disposeHttpClient)
         {
             return;
@@ -448,6 +452,13 @@ public sealed partial class GoAffProClient : IGoAffProClient
         CancellationToken ct
     )
     {
+        string? siteIds = await OrderSiteIdsAsync(ct).ConfigureAwait(false);
+        if (siteIds is null)
+        {
+            // Approved in no store: there are no orders to read, and the feed refuses a request without stores.
+            return [];
+        }
+
         // created_at_min/max use ISO-8601 UTC. limit + offset are required by the API
         // or it silently returns empty results (confirmed empirically 2026-02).
         UserOrderFeedResponse response = await ExecuteAsync(async () =>
@@ -461,6 +472,7 @@ public sealed partial class GoAffProClient : IGoAffProClient
                                 _orderObserverFields;
                             config.QueryParameters.Limit = pageSize;
                             config.QueryParameters.Offset = 0;
+                            config.QueryParameters.SiteIds = siteIds;
                         },
                         ct
                     )
@@ -472,6 +484,43 @@ public sealed partial class GoAffProClient : IGoAffProClient
         return response.Orders is { Count: > 0 }
             ? (IReadOnlyList<UserOrderFeedItem>)response.Orders
             : [];
+    }
+
+    // The stores the orders feed is asked for, comma-separated; null when the affiliate is approved in none.
+    private async Task<string?> OrderSiteIdsAsync(CancellationToken ct)
+    {
+        if (_options.SiteIds is { Count: > 0 } configured)
+        {
+            return string.Join(",", configured);
+        }
+
+        await _siteLookup.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            DateTimeOffset now = _time.GetUtcNow();
+            if (
+                _approvedSiteIds is null
+                || now - _approvedSiteIdsReadAt >= _options.SiteRefreshInterval
+            )
+            {
+                IReadOnlyList<UserSite> sites = await GetSitesAsync("APPROVED", ct)
+                    .ConfigureAwait(false);
+                _approvedSiteIds = string.Join(
+                    ",",
+                    sites
+                        .Where(static site => site.Id is not null)
+                        .Select(static site => site.Id!.Value)
+                        .Distinct()
+                );
+                _approvedSiteIdsReadAt = now;
+            }
+
+            return _approvedSiteIds.Length > 0 ? _approvedSiteIds : null;
+        }
+        finally
+        {
+            _ = _siteLookup.Release();
+        }
     }
 
     private async Task<IReadOnlyList<UserTrafficFeedItem>> PollTrafficAsync(

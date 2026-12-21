@@ -43,6 +43,7 @@ public sealed class GoAffProEventDetectorTests
             new GoAffProClientOptions
             {
                 BaseUrl = new Uri("https://example.test/v1/", UriKind.Absolute),
+                SiteIds = [165328],
             }
         );
 
@@ -147,6 +148,7 @@ public sealed class GoAffProEventDetectorTests
             new GoAffProClientOptions
             {
                 BaseUrl = new Uri("https://example.test/v1/", UriKind.Absolute),
+                SiteIds = [165328],
             }
         );
         client.OrderObserverStartTime = startTime;
@@ -192,6 +194,7 @@ public sealed class GoAffProEventDetectorTests
             new GoAffProClientOptions
             {
                 BaseUrl = new Uri("https://example.test/v1/", UriKind.Absolute),
+                SiteIds = [165328],
             }
         );
 
@@ -205,6 +208,7 @@ public sealed class GoAffProEventDetectorTests
             "fields=id,number,total,subtotal,line_items,commission,created_at,currency,site_id,sub_id,conversion_details",
             query
         );
+        Assert.Contains("site_ids=165328", query);
     }
 
     [TestMethod]
@@ -465,6 +469,7 @@ public sealed class GoAffProEventDetectorTests
             new GoAffProClientOptions
             {
                 BaseUrl = new Uri("https://example.test/v1/", UriKind.Absolute),
+                SiteIds = [165328],
             }
         );
 
@@ -563,6 +568,7 @@ public sealed class GoAffProEventDetectorTests
             new GoAffProClientOptions
             {
                 BaseUrl = new Uri("https://example.test/v1/", UriKind.Absolute),
+                SiteIds = [165328],
             }
         );
         List<FeedPolledEventArgs> polls = [];
@@ -588,6 +594,108 @@ public sealed class GoAffProEventDetectorTests
                 .Split('&')
                 .First(part => part.Contains("created_at_min", StringComparison.Ordinal));
         Assert.AreEqual(FromOf(queries[0]), FromOf(queries[1]));
+    }
+
+    [TestMethod]
+    public async Task NewOrdersAsync_WithoutSiteIds_ReadsTheApprovedStoresOnceAsync()
+    {
+        int sitesCallCount = 0;
+        string? sitesQuery = null;
+        List<string> orderQueries = [];
+
+        using var handler = new TestHttpMessageHandler(
+            (request, _) =>
+            {
+                if (
+                    request.RequestUri!.AbsolutePath.EndsWith(
+                        "/user/sites",
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                )
+                {
+                    sitesCallCount++;
+                    sitesQuery = request.RequestUri.Query;
+                    return TestHttpMessageHandler.JsonResponse(
+                        """{"sites":[{"id":165328,"name":"A"},{"id":42,"name":"B"},{"id":165328,"name":"A"}],"count":3}"""
+                    );
+                }
+
+                lock (orderQueries)
+                {
+                    orderQueries.Add(request.RequestUri.Query);
+                }
+
+                return TestHttpMessageHandler.JsonResponse(
+                    """{"orders":[],"count":0,"limit":100,"offset":0}"""
+                );
+            }
+        );
+
+        using var httpClient = new HttpClient(handler);
+        using var client = new GoAffProClient(
+            httpClient,
+            new GoAffProClientOptions
+            {
+                BaseUrl = new Uri("https://example.test/v1/", UriKind.Absolute),
+            }
+        );
+
+        _ = await TakeAsync(
+            client.NewOrdersAsync(pollingInterval: TimeSpan.FromMilliseconds(5), pageSize: 100),
+            expectedCount: 0
+        );
+
+        Assert.AreEqual(1, sitesCallCount);
+        Assert.IsNotNull(sitesQuery);
+        Assert.Contains("status=approved", sitesQuery);
+        Assert.IsNotEmpty(orderQueries);
+        foreach (string query in orderQueries)
+        {
+            Assert.Contains("site_ids=165328%2C42", query);
+        }
+    }
+
+    [TestMethod]
+    public async Task NewOrdersAsync_WithoutApprovedStores_DoesNotRequestOrdersAsync()
+    {
+        int ordersCallCount = 0;
+
+        using var handler = new TestHttpMessageHandler(
+            (request, _) =>
+            {
+                if (
+                    request.RequestUri!.AbsolutePath.EndsWith(
+                        "/user/sites",
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                )
+                {
+                    return TestHttpMessageHandler.JsonResponse("""{"sites":[],"count":0}""");
+                }
+
+                ordersCallCount++;
+                return TestHttpMessageHandler.JsonResponse(
+                    """{"orders":[],"count":0,"limit":100,"offset":0}"""
+                );
+            }
+        );
+
+        using var httpClient = new HttpClient(handler);
+        using var client = new GoAffProClient(
+            httpClient,
+            new GoAffProClientOptions
+            {
+                BaseUrl = new Uri("https://example.test/v1/", UriKind.Absolute),
+            }
+        );
+
+        IReadOnlyList<UserOrderFeedItem> orders = await TakeAsync(
+            client.NewOrdersAsync(pollingInterval: TimeSpan.FromMilliseconds(5), pageSize: 100),
+            expectedCount: 1
+        );
+
+        Assert.IsEmpty(orders);
+        Assert.AreEqual(0, ordersCallCount);
     }
 
     private static async Task<IReadOnlyList<T>> TakeAsync<T>(

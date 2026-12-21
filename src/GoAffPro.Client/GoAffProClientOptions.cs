@@ -58,4 +58,17 @@ public sealed class GoAffProClientOptions
     /// Default page size for paginated feed polling. Defaults to <c>100</c>.
     /// </summary>
     public int DefaultPageSize { get; set; } = 100;
+
+    /// <summary>
+    /// Stores whose orders are polled. GoAffPro requires the orders feed to name the stores it reads; when this is
+    /// <see langword="null"/> or empty, the client polls every store the affiliate is approved in and looks the list up
+    /// again every <see cref="SiteRefreshInterval"/>, so a newly approved store joins without a restart.
+    /// </summary>
+    public IReadOnlyList<int>? SiteIds { get; set; }
+
+    /// <summary>
+    /// How long the looked-up list of approved stores is used before it is read again. Defaults to 10 minutes.
+    /// Unused when <see cref="SiteIds"/> names the stores.
+    /// </summary>
+    public TimeSpan SiteRefreshInterval { get; set; } = TimeSpan.FromMinutes(10);
 }

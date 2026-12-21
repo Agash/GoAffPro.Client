@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "51953B4CB1356CCB86F076ED5877E1C9234A9341A27E55725690FA4D80CF2EA970EECB05A9F7CD5A0810CB298E14964708945B6083160ED327BAB6DC15490258",
+  "descriptionHash": "E92762FE0608EBF7F0370768EE02F623CAE5B945EABA5BB087FB100B0A67000F576E346DE282B47833621C2091FDD7279EBFEF59946E5FB5CC107DFCA9127F92",
   "descriptionLocation": "../../../openapi/goaffpro-canonical.yaml",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.30.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "GoAffProApiClient",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "GoAffPro.Client.Generated",
@@ -30,5 +30,6 @@
   ],
   "includePatterns": [],
   "excludePatterns": [],
-  "disabledValidationRules": []
+  "disabledValidationRules": [],
+  "allowedExternalOrigins": []
 }

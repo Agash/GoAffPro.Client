@@ -220,10 +220,14 @@ paths:
 
         The `fields` parameter is required.
 
+        **IMPORTANT:** `site_ids` is required since 2026-12: without it the endpoint answers
+        403 "This request must name a store the affiliate is approved in. Pass site_id / site_ids."
+        Pass the approved stores from `/user/sites?status=approved`.
+
         **Note:** `website` and `store_name` appear in order objects regardless of the
         `fields` selection; they may always be returned.
       parameters:
-        - $ref: '#/components/parameters/SiteIdsQuery'
+        - $ref: '#/components/parameters/SiteIdsQueryRequired'
         - $ref: '#/components/parameters/SinceIdStringQuery'
         - $ref: '#/components/parameters/MaxIdQuery'
         - $ref: '#/components/parameters/CreatedAtMaxQuery'
@@ -580,7 +584,7 @@ components:
       required: true
       description: >
         Comma-separated list of site IDs to filter results to specific enrolled stores.
-        **Required** — omitting this parameter causes the endpoint to return an empty result set or fail with a silent success.
+        **Required**: without it the endpoint returns an empty result set or answers 403.
       schema:
         type: string
     StartTimeQuery:
@@ -1810,6 +1814,7 @@ components:
         error:
           type: string
           description: Human-readable error message.
+          x-ms-primary-error-message: true
         code:
           oneOf:
             - type: integer
